@@ -15,7 +15,7 @@ small{letter-spacing:.35em;color:#b2aec1;font-size:12px}progress{width:min(64vw,
 const canvas=document.querySelector('canvas'),statusLine=document.querySelector('p'),bar=document.querySelector('progress');
 function fail(e){console.error(e);statusLine.textContent='Could not start the game. Try reloading in a desktop browser with WebGL enabled.'}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-// Unity handles the mouse. A touch or pen commits exactly once, on release.
+// Unity handles the mouse. A short tap acts on release. A long press only inspects.
 let player=null;
 if(window.PointerEvent){
   const capture={capture:true,passive:false};
@@ -24,7 +24,14 @@ if(window.PointerEvent){
   const send=value=>player?.SendMessage('DuskvaultTouch','MobileInput',value);
   const prevent=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()};
   const within=(e,b)=>e.clientX>=b.left&&e.clientX<b.right&&e.clientY>=b.top&&e.clientY<b.bottom;
+  const holdMs=400;
+  function inspect(contact){
+    if(press!==contact||contact.inspected)return;
+    contact.inspected=true;
+    send('hold,'+contact.point);
+  }
   function cancel(){
+    if(press)clearTimeout(press.timer);
     press=null;
     send('cancel,0,0');
   }
@@ -54,7 +61,11 @@ if(window.PointerEvent){
       if(!player||!e.isPrimary||contacts.size!==1||e.button!==0){cancel();return}
       canvas.focus({preventScroll:true});
       try{canvas.setPointerCapture(id)}catch{}
-      press={id,x:e.clientX,y:e.clientY,time:e.timeStamp};
+      const bounds=canvas.getBoundingClientRect();
+      const x=Math.min(1151,Math.floor((e.clientX-bounds.left)*1152/bounds.width));
+      const y=Math.min(719,Math.floor((e.clientY-bounds.top)*720/bounds.height));
+      press={id,x:e.clientX,y:e.clientY,time:e.timeStamp,point:x+','+y,inspected:false};
+      press.timer=setTimeout(inspect,holdMs,press);
       return;
     }
     if(!contacts.has(id))return;
@@ -66,14 +77,15 @@ if(window.PointerEvent){
       cancel();return;
     }
     if(!up)return;
-    const action=e.timeStamp-press.time>=400?'hold':'tap';
-    const x=Math.min(1151,Math.floor((press.x-b.left)*1152/b.width));
-    const y=Math.min(719,Math.floor((press.y-b.top)*720/b.height));
+    const contact=press;
+    clearTimeout(contact.timer);
+    // Busy frames may delay the timer past release.
+    if(e.timeStamp-contact.time>=holdMs)inspect(contact);
     press=null;
     // Unity listens on window for audio unlock. Forward the gesture there only,
     // never to the canvas where Unity would process it as a second action.
     window.dispatchEvent(new Event('touchstart'));
-    send(action+','+x+','+y);
+    if(!contact.inspected)send('tap,'+contact.point);
   }
   for(const name of ['pointerdown','pointermove','pointerup','pointercancel'])
     window.addEventListener(name,pointer,capture);
@@ -88,8 +100,8 @@ if(window.PointerEvent){
   window.addEventListener('resize',reset);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
 }
-const loader=document.createElement('script');loader.src='Build/site.loader.js?v=51C8AB0FAD';loader.onerror=fail;
-loader.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/site.data?v=51C8AB0FAD',frameworkUrl:'Build/site.framework.js?v=51C8AB0FAD',codeUrl:'Build/site.wasm?v=51C8AB0FAD',streamingAssetsUrl:'StreamingAssets',companyName:'Duskvault',productName:'Duskvault',productVersion:'0.1',matchWebGLToCanvasSize:false,devicePixelRatio:1},p=>{bar.value=p;statusLine.textContent=p>.89?'Entering the vault…':'Loading the dungeon… '+Math.round(p*100)+'%'}).then(instance=>{player=instance;document.querySelector('section').remove();canvas.focus();window.ready=true}).catch(fail);
+const loader=document.createElement('script');loader.src='Build/site.loader.js?v=FE38BC0AFE';loader.onerror=fail;
+loader.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/site.data?v=FE38BC0AFE',frameworkUrl:'Build/site.framework.js?v=FE38BC0AFE',codeUrl:'Build/site.wasm?v=FE38BC0AFE',streamingAssetsUrl:'StreamingAssets',companyName:'Duskvault',productName:'Duskvault',productVersion:'0.1',matchWebGLToCanvasSize:false,devicePixelRatio:1},p=>{bar.value=p;statusLine.textContent=p>.89?'Entering the vault…':'Loading the dungeon… '+Math.round(p*100)+'%'}).then(instance=>{player=instance;document.querySelector('section').remove();canvas.focus();window.ready=true}).catch(fail);
 document.head.append(loader);
 </script></body></html>
 
