@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#0c0c19"><meta name="description" content="Pick a hero and face 10 bosses drawn from 21 in a pixel dungeon. Play in your browser.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090914;display:grid;place-items:center;height:100vh;height:100dvh;color:#ffefd2;font:600 16px system-ui,sans-serif;overflow:hidden}
-canvas{display:block;width:min(100vw,160vh);width:min(100vw,160dvh);height:auto;aspect-ratio:8/5;outline:none;touch-action:none}
+canvas{display:block;width:min(100vw,160vh);width:min(100vw,160dvh);height:auto;aspect-ratio:8/5;outline:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 section{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;background:radial-gradient(ellipse,#312343,#0c0c19 75%);text-align:center}
 h1{color:#f6c574;letter-spacing:.14em;font: bold clamp(28px,6vw,72px) Georgia,serif;letter-spacing:.14em;margin:12px 0 26px}
 small{letter-spacing:.35em;color:#b2aec1;font-size:12px}progress{width:min(64vw,360px);height:9px;accent-color:#f6c574}p{color:#b2aec1;font-size:14px;max-width:80vw}
@@ -15,8 +15,81 @@ small{letter-spacing:.35em;color:#b2aec1;font-size:12px}progress{width:min(64vw,
 const canvas=document.querySelector('canvas'),statusLine=document.querySelector('p'),bar=document.querySelector('progress');
 function fail(e){console.error(e);statusLine.textContent='Could not start the game. Try reloading in a desktop browser with WebGL enabled.'}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-const loader=document.createElement('script');loader.src='Build/site.loader.js?v=BCEE105B83';loader.onerror=fail;
-loader.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/site.data?v=BCEE105B83',frameworkUrl:'Build/site.framework.js?v=BCEE105B83',codeUrl:'Build/site.wasm?v=BCEE105B83',streamingAssetsUrl:'StreamingAssets',companyName:'Duskvault',productName:'Duskvault',productVersion:'0.1',matchWebGLToCanvasSize:false,devicePixelRatio:1},p=>{bar.value=p;statusLine.textContent=p>.89?'Entering the vault…':'Loading the dungeon… '+Math.round(p*100)+'%'}).then(()=>{document.querySelector('section').remove();canvas.focus();window.ready=true}).catch(fail);
+// Unity handles the mouse. A touch or pen commits exactly once, on release.
+let player=null;
+if(window.PointerEvent){
+  const capture={capture:true,passive:false};
+  const contacts=new Set();
+  let press=null,touchMode=false;
+  const send=value=>player?.SendMessage('DuskvaultTouch','MobileInput',value);
+  const prevent=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()};
+  const within=(e,b)=>e.clientX>=b.left&&e.clientX<b.right&&e.clientY>=b.top&&e.clientY<b.bottom;
+  function cancel(){
+    press=null;
+    send('cancel,0,0');
+  }
+  function reset(){
+    contacts.clear();
+    cancel();
+  }
+  function pointer(e){
+    const down=e.type==='pointerdown',up=e.type==='pointerup';
+    if(e.pointerType==='mouse'){
+      if(e.target!==canvas){
+        if(down)cancel();
+      }else if(touchMode&&(down||e.type==='pointermove')&&!e.sourceCapabilities?.firesTouchEvents){
+        touchMode=false;
+        if(press)cancel();
+        send('mouse,0,0');
+      }
+      return;
+    }
+    if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;
+    const id=e.pointerId;
+    if(down){
+      contacts.add(id);
+      if(e.target!==canvas){cancel();return}
+      prevent(e);
+      touchMode=true;
+      if(!player||!e.isPrimary||contacts.size!==1||e.button!==0){cancel();return}
+      canvas.focus({preventScroll:true});
+      try{canvas.setPointerCapture(id)}catch{}
+      press={id,x:e.clientX,y:e.clientY,time:e.timeStamp};
+      return;
+    }
+    if(!contacts.has(id))return;
+    if(e.target===canvas||press?.id===id)prevent(e);
+    if(up||e.type==='pointercancel')contacts.delete(id);
+    if(!press||press.id!==id)return;
+    const b=canvas.getBoundingClientRect();
+    if(e.type==='pointercancel'||!within(e,b)||Math.hypot(e.clientX-press.x,e.clientY-press.y)>10){
+      cancel();return;
+    }
+    if(!up)return;
+    const action=e.timeStamp-press.time>=400?'hold':'tap';
+    const x=Math.min(1151,Math.floor((press.x-b.left)*1152/b.width));
+    const y=Math.min(719,Math.floor((press.y-b.top)*720/b.height));
+    press=null;
+    // Unity listens on window for audio unlock. Forward the gesture there only,
+    // never to the canvas where Unity would process it as a second action.
+    window.dispatchEvent(new Event('touchstart'));
+    send(action+','+x+','+y);
+  }
+  for(const name of ['pointerdown','pointermove','pointerup','pointercancel'])
+    window.addEventListener(name,pointer,capture);
+  canvas.addEventListener('lostpointercapture',e=>{if(press?.id===e.pointerId)cancel()});
+  for(const name of ['touchstart','touchmove','touchend','touchcancel','selectstart'])
+    canvas.addEventListener(name,prevent,capture);
+  for(const name of ['mousedown','mouseup','mousemove','click','dblclick','auxclick'])
+    canvas.addEventListener(name,e=>{
+      if(e.sourceCapabilities?.firesTouchEvents||e.pointerType==='touch'||e.pointerType==='pen'||touchMode)prevent(e);
+    },capture);
+  window.addEventListener('blur',reset);
+  window.addEventListener('resize',reset);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+}
+const loader=document.createElement('script');loader.src='Build/site.loader.js?v=51C8AB0FAD';loader.onerror=fail;
+loader.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/site.data?v=51C8AB0FAD',frameworkUrl:'Build/site.framework.js?v=51C8AB0FAD',codeUrl:'Build/site.wasm?v=51C8AB0FAD',streamingAssetsUrl:'StreamingAssets',companyName:'Duskvault',productName:'Duskvault',productVersion:'0.1',matchWebGLToCanvasSize:false,devicePixelRatio:1},p=>{bar.value=p;statusLine.textContent=p>.89?'Entering the vault…':'Loading the dungeon… '+Math.round(p*100)+'%'}).then(instance=>{player=instance;document.querySelector('section').remove();canvas.focus();window.ready=true}).catch(fail);
 document.head.append(loader);
 </script></body></html>
 
