@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Duskvault • The Guardians</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c0c19"><meta name="description" content="Pick a hero and face 17 guardians in a randomized pixel dungeon. Play in your browser.">
+<meta name="theme-color" content="#0c0c19"><meta name="description" content="Pick a hero and face 21 guardians in a randomized pixel dungeon. Play in your browser.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090914;display:grid;place-items:center;height:100vh;height:100dvh;color:#ffefd2;font:600 16px system-ui,sans-serif;overflow:hidden}
 canvas{display:block;width:min(100vw,160vh);width:min(100vw,160dvh);height:auto;aspect-ratio:8/5;outline:none;touch-action:none}
@@ -15,9 +15,12 @@ small{letter-spacing:.35em;color:#b2aec1;font-size:12px}progress{width:min(64vw,
 const canvas=document.querySelector('canvas'),statusLine=document.querySelector('p'),bar=document.querySelector('progress');
 function fail(e){console.error(e);statusLine.textContent='Could not start the game. Try reloading in a desktop browser with WebGL enabled.'}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-const loader=document.createElement('script');loader.src='Build/site.loader.js?v=10D2AE0C97';loader.onerror=fail;
-loader.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/site.data?v=10D2AE0C97',frameworkUrl:'Build/site.framework.js?v=10D2AE0C97',codeUrl:'Build/site.wasm?v=10D2AE0C97',streamingAssetsUrl:'StreamingAssets',companyName:'Duskvault',productName:'Duskvault',productVersion:'0.1',matchWebGLToCanvasSize:false,devicePixelRatio:1},p=>{bar.value=p;statusLine.textContent=p>.89?'Entering the vault…':'Loading the dungeon… '+Math.round(p*100)+'%'}).then(()=>{document.querySelector('section').remove();canvas.focus();window.ready=true}).catch(fail);
+const loader=document.createElement('script');loader.src='Build/site.loader.js?v=069FC2B07E';loader.onerror=fail;
+loader.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/site.data?v=069FC2B07E',frameworkUrl:'Build/site.framework.js?v=069FC2B07E',codeUrl:'Build/site.wasm?v=069FC2B07E',streamingAssetsUrl:'StreamingAssets',companyName:'Duskvault',productName:'Duskvault',productVersion:'0.1',matchWebGLToCanvasSize:false,devicePixelRatio:1},p=>{bar.value=p;statusLine.textContent=p>.89?'Entering the vault…':'Loading the dungeon… '+Math.round(p*100)+'%'}).then(()=>{document.querySelector('section').remove();canvas.focus();window.ready=true}).catch(fail);
 document.head.append(loader);
 </script></body></html>
+
+
+
 
 
