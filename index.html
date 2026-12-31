@@ -15,8 +15,8 @@ small{letter-spacing:.35em;color:#b2aec1;font-size:12px}progress{width:min(64vw,
 const canvas=document.querySelector('canvas'),statusLine=document.querySelector('p'),bar=document.querySelector('progress');
 function fail(e){console.error(e);statusLine.textContent='Could not start the game. Try reloading in a desktop browser with WebGL enabled.'}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-const loader=document.createElement('script');loader.src='Build/site.loader.js?v=518C52EA45';loader.onerror=fail;
-loader.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/site.data?v=518C52EA45',frameworkUrl:'Build/site.framework.js?v=518C52EA45',codeUrl:'Build/site.wasm?v=518C52EA45',streamingAssetsUrl:'StreamingAssets',companyName:'Duskvault',productName:'Duskvault',productVersion:'0.1',matchWebGLToCanvasSize:false,devicePixelRatio:1},p=>{bar.value=p;statusLine.textContent=p>.89?'Entering the vault…':'Loading the dungeon… '+Math.round(p*100)+'%'}).then(()=>{document.querySelector('section').remove();canvas.focus();window.ready=true}).catch(fail);
+const loader=document.createElement('script');loader.src='Build/site.loader.js?v=6C9090D3AC';loader.onerror=fail;
+loader.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/site.data?v=6C9090D3AC',frameworkUrl:'Build/site.framework.js?v=6C9090D3AC',codeUrl:'Build/site.wasm?v=6C9090D3AC',streamingAssetsUrl:'StreamingAssets',companyName:'Duskvault',productName:'Duskvault',productVersion:'0.1',matchWebGLToCanvasSize:false,devicePixelRatio:1},p=>{bar.value=p;statusLine.textContent=p>.89?'Entering the vault…':'Loading the dungeon… '+Math.round(p*100)+'%'}).then(()=>{document.querySelector('section').remove();canvas.focus();window.ready=true}).catch(fail);
 document.head.append(loader);
 </script></body></html>
 
