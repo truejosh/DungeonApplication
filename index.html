@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Duskvault • The Guardians</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0c19"><meta name="description" content="Pick a hero and face 17 guardians in a randomized pixel dungeon. Play in your browser.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090914;display:grid;place-items:center;height:100vh;height:100dvh;color:#ffefd2;font:600 16px system-ui,sans-serif;overflow:hidden}
+canvas{display:block;width:min(100vw,160vh);width:min(100vw,160dvh);height:auto;aspect-ratio:8/5;outline:none;touch-action:none}
+section{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;background:radial-gradient(ellipse,#312343,#0c0c19 75%);text-align:center}
+h1{color:#f6c574;letter-spacing:.14em;font: bold clamp(28px,6vw,72px) Georgia,serif;letter-spacing:.14em;margin:12px 0 26px}
+small{letter-spacing:.35em;color:#b2aec1;font-size:12px}progress{width:min(64vw,360px);height:9px;accent-color:#f6c574}p{color:#b2aec1;font-size:14px;max-width:80vw}
+</style></head><body>
+<canvas id="game" width="1152" height="720" tabindex="0" aria-label="Duskvault"></canvas>
+<section><small>THE GUARDIANS</small><h1>DUSKVAULT</h1><progress max="1" value="0"></progress><p>Loading the dungeon…</p></section>
+<script>
+const canvas=document.querySelector('canvas'),statusLine=document.querySelector('p'),bar=document.querySelector('progress');
+function fail(e){console.error(e);statusLine.textContent='Could not start the game. Try reloading in a desktop browser with WebGL enabled.'}
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+const loader=document.createElement('script');loader.src='Build/site.loader.js';loader.onerror=fail;
+loader.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/site.data',frameworkUrl:'Build/site.framework.js',codeUrl:'Build/site.wasm',streamingAssetsUrl:'StreamingAssets',companyName:'Duskvault',productName:'Duskvault',productVersion:'0.1',matchWebGLToCanvasSize:false,devicePixelRatio:1},p=>{bar.value=p;statusLine.textContent=p>.89?'Entering the vault…':'Loading the dungeon… '+Math.round(p*100)+'%'}).then(()=>{document.querySelector('section').remove();canvas.focus();window.ready=true}).catch(fail);
+document.head.append(loader);
+</script></body></html>
+
