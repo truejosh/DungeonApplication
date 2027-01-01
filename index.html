@@ -100,7 +100,7 @@ if(window.PointerEvent){
   window.addEventListener('resize',reset);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
 }
-const loader=document.createElement('script');loader.src='Build/site.loader.js?v=5D2A4B9D0B';loader.onerror=fail;
-loader.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/site.data?v=5D2A4B9D0B',frameworkUrl:'Build/site.framework.js?v=5D2A4B9D0B',codeUrl:'Build/site.wasm?v=5D2A4B9D0B',streamingAssetsUrl:'StreamingAssets',companyName:'Duskvault',productName:'Duskvault',productVersion:'0.1',matchWebGLToCanvasSize:false,devicePixelRatio:1},p=>{bar.value=p;statusLine.textContent=p>.89?'Entering the vault…':'Loading the dungeon… '+Math.round(p*100)+'%'}).then(instance=>{player=instance;document.querySelector('section').remove();canvas.focus();window.ready=true}).catch(fail);
+const loader=document.createElement('script');loader.src='Build/site.loader.js?v=89B7BAE73C';loader.onerror=fail;
+loader.onload=()=>createUnityInstance(canvas,{dataUrl:'Build/site.data?v=89B7BAE73C',frameworkUrl:'Build/site.framework.js?v=89B7BAE73C',codeUrl:'Build/site.wasm?v=89B7BAE73C',streamingAssetsUrl:'StreamingAssets',companyName:'Duskvault',productName:'Duskvault',productVersion:'0.1',matchWebGLToCanvasSize:false,devicePixelRatio:1},p=>{bar.value=p;statusLine.textContent=p>.89?'Entering the vault…':'Loading the dungeon… '+Math.round(p*100)+'%'}).then(instance=>{player=instance;document.querySelector('section').remove();canvas.focus();window.ready=true}).catch(fail);
 document.head.append(loader);
 </script></body></html>
